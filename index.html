@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armada — Fiche technique</title>
+<meta name="description" content="Toutes les caractéristiques d'Armada : troupes, prix, probabilités, niveaux, modes de jeu.">
+<meta name="theme-color" content="#09101e">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Russo+One&display=swap">
+<style>
+  /* Palette reprise des écrans du jeu (SettingsScreen, GameModesScreen, BootSplash) */
+  :root {
+    --navy: #09101e;        /* NavyDark : fond du splash */
+    --card: #142033;        /* CardColor : panneaux */
+    --tile: #121a2b;        /* TileColor : tuiles de mode */
+    --row: #213047;         /* RowColor : lignes et cases */
+    --row-hi: #2a3c58;
+    --text: #ffffff;
+    --muted: #b8c7e0;       /* MutedText */
+    --gold: #ffd138;        /* GoldColor */
+    --gold-top: #ffe480;    /* dégradé du logo */
+    --gold-low: #ec9816;
+    --green: #29bd57;       /* bouton JOUER */
+    --red: #e6403a;         /* Survie */
+    --orange: #fa8029;      /* Défi du jour */
+    --blue: #1a73f2;        /* équipe bleue */
+    --cyan: #59d9ff;        /* bouclier */
+    --grey: #4d5461;        /* bouton désactivé */
+    --outline: 2px 2px 0 rgba(0, 0, 0, 0.85), -2px 2px 0 rgba(0, 0, 0, 0.85), 2px -2px 0 rgba(0, 0, 0, 0.85), -2px -2px 0 rgba(0, 0, 0, 0.85);
+    --outline-sm: 1px 1px 0 rgba(0, 0, 0, 0.85), -1px 1px 0 rgba(0, 0, 0, 0.85), 1px -1px 0 rgba(0, 0, 0, 0.85), -1px -1px 0 rgba(0, 0, 0, 0.85), 0 2px 0 rgba(0, 0, 0, 0.6);
+    --display: "Russo One", "Arial Black", Impact, sans-serif;
+    --body: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+    --r: 12px;
+    --nav-h: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: calc(var(--nav-h) + 16px); }
+  body {
+    margin: 0;
+    background: var(--navy);
+    color: var(--text);
+    font: 500 16px/1.45 var(--body);
+    -webkit-text-size-adjust: 100%;
+  }
+  b, strong { font-weight: 700; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  /* ── Hero : même mise en scène que le splash de démarrage ── */
+  .hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    padding: 28px 20px 30px; text-align: center;
+    background: radial-gradient(60% 70% at 50% 42%, rgba(255, 199, 77, 0.28), transparent 70%), var(--navy);
+  }
+  .rays {
+    position: absolute; z-index: -1; left: 50%; top: 42%;
+    width: 1700px; height: 1700px; margin: -850px 0 0 -850px;
+    /* 14 rayons, 42 % de largeur, comme SunburstGraphic */
+    background: repeating-conic-gradient(from -5.4deg, rgba(255, 204, 82, 0.22) 0 10.8deg, transparent 10.8deg 25.714deg);
+    -webkit-mask: radial-gradient(closest-side, #000 8%, transparent 100%);
+    mask: radial-gradient(closest-side, #000 8%, transparent 100%);
+    animation: spin 45s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(-360deg); } }
+  .hero img.squad { display: block; width: min(640px, 100%); height: auto; margin: 0 auto; }
+  .plaque {
+    display: inline-block; margin-top: 6px; padding: 4px; border-radius: 14px; background: var(--gold);
+    box-shadow: 0 6px 0 #9a6a10;
+  }
+  .plaque span {
+    display: block; padding: 8px 26px 9px; border-radius: 10px; background: var(--card);
+    font: 400 clamp(20px, 4.4vw, 30px)/1.1 var(--display); color: var(--gold); text-transform: uppercase;
+    letter-spacing: 0.02em; text-shadow: var(--outline);
+  }
+  .hero p { margin: 18px auto 0; max-width: 34em; color: var(--muted); font-size: 17px; }
+  .hero .meta { margin-top: 6px; font-size: 14px; color: rgba(184, 199, 224, 0.75); }
+
+  /* ── Barre de navigation : comme le bouton Paramètres, avec son liseré or ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 10; height: var(--nav-h);
+    display: flex; align-items: center; gap: 14px; padding: 0 16px;
+    background: rgba(20, 32, 51, 0.96); border-bottom: 4px solid var(--gold);
+    backdrop-filter: blur(6px);
+  }
+  .topbar .mark { flex: none; display: block; height: 22px; }
+  .topbar .mark img { height: 100%; display: block; }
+  nav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px 2px 10px; margin-bottom: -4px; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    flex: none; white-space: nowrap; text-decoration: none;
+    font: 400 13px/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em;
+    color: var(--muted); background: var(--row); padding: 9px 13px 8px; border-radius: 10px;
+    box-shadow: 0 3px 0 #0b1322;
+  }
+  nav a:hover { color: var(--text); background: var(--row-hi); }
+  nav a.active { color: var(--navy); background: var(--gold); box-shadow: 0 3px 0 #9a6a10; }
+
+  /* ── Sections : tuiles avec bandeau de couleur (GameModesScreen) ── */
+  main { max-width: 1180px; margin: 0 auto; padding: 26px 18px 60px; }
+  section { margin: 0 0 30px; border-radius: var(--r); background: var(--card); box-shadow: 0 6px 0 #060b15; overflow: clip; }
+  .tile-head {
+    --accent: var(--blue);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--accent); padding: 12px 18px 11px;
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.22);
+  }
+  h2 {
+    margin: 0; font: 400 clamp(20px, 3.4vw, 26px)/1.1 var(--display); text-transform: uppercase;
+    letter-spacing: 0.01em; text-shadow: var(--outline);
+  }
+  .tile-body { padding: 16px 18px 20px; }
+  h3 {
+    margin: 26px 0 10px; font: 400 17px/1.2 var(--display); color: var(--gold); text-transform: uppercase;
+    text-shadow: var(--outline-sm);
+  }
+  p.lead { color: var(--muted); margin: 0 0 16px; max-width: 72ch; font-size: 16.5px; }
+  .muted { color: var(--muted); font-weight: 500; }
+
+  /* Cases de chiffres clés */
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .stat { background: var(--row); border-radius: 10px; padding: 11px 14px 12px; }
+  .stat .k { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .stat .v {
+    font: 400 24px/1.25 var(--display); color: var(--gold); text-shadow: var(--outline-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .s { color: var(--muted); font-size: 14px; }
+
+  /* Tableaux */
+  .scroll { overflow-x: auto; border-radius: 10px; background: var(--tile); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { padding: 8px 11px; text-align: left; white-space: nowrap; }
+  th {
+    position: sticky; top: 0; background: var(--row); color: var(--text);
+    font-size: 14px; font-weight: 700;
+  }
+  td { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.wrap { white-space: normal; min-width: 240px; }
+  tbody tr:nth-child(even):not(.detail) td { background: rgba(255, 255, 255, 0.02); }
+  tbody tr:hover td { background: rgba(255, 209, 56, 0.06); }
+  tr.boss td { background: rgba(230, 64, 58, 0.12) !important; }
+  tr.boss td:first-child { box-shadow: inset 4px 0 0 var(--red); }
+  tr.detail td { background: var(--navy) !important; white-space: normal; padding: 12px 14px; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable.open td { background: rgba(255, 209, 56, 0.1); }
+
+  /* Pastilles */
+  .tag {
+    display: inline-block; font: 400 11px/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em;
+    padding: 4px 8px 3px; border-radius: 6px; margin-right: 4px; vertical-align: 1px;
+    background: var(--gold); color: var(--navy);
+  }
+  .tag.red { background: var(--red); color: #fff; text-shadow: var(--outline-sm); }
+  .tag.blue { background: var(--blue); color: #fff; text-shadow: var(--outline-sm); }
+  .tag.green { background: var(--green); color: #fff; text-shadow: var(--outline-sm); }
+
+  /* Pièce dessinée comme dans le jeu (disque or) */
+  .coin { white-space: nowrap; }
+  .coin::after {
+    content: ""; display: inline-block; width: 0.82em; height: 0.82em; margin-left: 0.28em; vertical-align: -0.08em;
+    border-radius: 50%; background: radial-gradient(circle at 50% 50%, #db9414 0 42%, #fac229 46%);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.55);
+  }
+  .star { color: var(--gold); text-shadow: var(--outline-sm); letter-spacing: 0.05em; }
+
+  /* Jauges : cases vides/pleines du Défi du jour */
+  .meter { display: flex; align-items: center; gap: 8px; min-width: 180px; }
+  .meter .track { flex: 1; height: 10px; background: var(--navy); border-radius: 5px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
+  .meter .fill { height: 100%; background: linear-gradient(var(--gold-top), var(--gold-low)); border-radius: 5px; }
+  .meter .val { width: 56px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  /* Filtres */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0 0 14px; }
+  .controls label { color: var(--muted); font-size: 15px; font-weight: 600; display: flex; gap: 7px; align-items: center; }
+  input, select {
+    background: var(--row); color: var(--text); border: 2px solid transparent; border-radius: 8px;
+    padding: 6px 9px; font: 600 15px var(--body);
+  }
+  input:focus, select:focus { border-color: var(--gold); outline: none; }
+  input[type=number] { width: 80px; font-variant-numeric: tabular-nums; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--green); }
+  .seg { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .seg button {
+    font: 400 13px/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer;
+    color: var(--muted); background: var(--row); border: 0; border-radius: 9px; padding: 10px 14px 9px;
+    box-shadow: 0 3px 0 #0b1322;
+  }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: var(--green); color: #fff; text-shadow: var(--outline-sm); box-shadow: 0 3px 0 #17722f; }
+  .seg button:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b1322; }
+
+  .note { font-size: 15px; color: var(--muted); margin: 12px 0 0; max-width: 90ch; }
+  .loading { padding: 70px 0; text-align: center; color: var(--muted); font: 400 18px var(--display); text-transform: uppercase; }
+  .error {
+    max-width: 560px; margin: 40px auto; padding: 18px 20px; border-radius: var(--r); text-align: center;
+    background: var(--card); border: 4px solid var(--red); color: var(--text);
+  }
+  footer { color: var(--muted); font-size: 14px; text-align: center; padding: 22px 20px 30px; }
+
+  @media (max-width: 640px) {
+    :root { --nav-h: 56px; }
+    .hero { padding: 18px 14px 24px; }
+    .topbar { padding: 0 10px; gap: 10px; }
+    .topbar .mark { display: none; }
+    main { padding: 18px 10px 50px; }
+    .tile-head { padding: 10px 14px 9px; }
+    .tile-body { padding: 14px 12px 16px; }
+    th, td { padding: 7px 8px; font-size: 14px; }
+    .stat .v { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rays { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="rays" aria-hidden="true"></div>
+  <img class="squad" src="hero.webp" width="1100" height="780" alt="Armada : le commandant et son escouade">
+  <div class="plaque"><span>Fiche technique</span></div>
+  <p>Troupes, niveaux, prix et probabilités : toutes les valeurs du jeu, lues directement dans son code.</p>
+  <div class="meta" id="meta"></div>
+</div>
+<div class="topbar">
+  <a class="mark" href="#" aria-label="Haut de page"><img src="wordmark.svg" alt="Armada" width="84" height="22"></a>
+  <nav id="nav" aria-label="Sections"></nav>
+</div>
+<main id="app"><div class="loading">Chargement…</div></main>
+<footer>Mise à jour automatiquement depuis le jeu à chaque nouvelle version.</footer>
+
+<script>
+"use strict";
+
+const SECTIONS = [
+  ["depart", "Troupe de départ"],
+  ["troupes", "Troupes"],
+  ["niveaux", "Niveaux"],
+  ["batiments", "Bâtiments"],
+  ["difficulte", "Difficulté & élites"],
+  ["boss", "Forteresses"],
+  ["hangars", "Améliorations"],
+  ["artillerie", "Artillerie"],
+  ["ordres", "Ordres de mission"],
+  ["arsenal", "Arsenal"],
+  ["defis", "Défis"],
+  ["jour", "Opération du jour"],
+  ["survie", "Survie"],
+  ["economie", "Économie & pubs"],
+];
+
+let SPEC = null;
+let TROOPS = {};
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v, d = 0) => (v == null ? "—" : Number(v).toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: 0 }));
+const pct = (v, d = 1) => (v == null ? "—" : num(v * 100, d) + " %");
+const bonus = (m, d = 0) => (m == null ? "—" : (m >= 1 ? "+" : "−") + num(Math.abs(m - 1) * 100, d) + " %");
+const mult = (m, d = 2) => (m == null ? "—" : "×" + num(m, d));
+const secs = (s) => {
+  const m = Math.floor(s / 60), r = Math.round(s % 60);
+  return m + ":" + String(r).padStart(2, "0");
+};
+const coins = (v) => `<span class="coin">${num(v)}</span>`;
+const troopName = (id) => (id && TROOPS[id] && TROOPS[id].allied ? TROOPS[id].allied.name : id || "—");
+const meter = (v, max = 1) => `<div class="meter"><div class="track"><div class="fill" style="width:${Math.max(0, Math.min(100, (v / max) * 100))}%"></div></div><div class="val">${pct(v)}</div></div>`;
+
+function table(cols, rows, opts = {}) {
+  const head = cols.map((c) => `<th class="${c.n ? "n" : ""}">${esc(c.label)}</th>`).join("");
+  const body = rows
+    .map((r, i) => {
+      const cls = opts.rowClass ? opts.rowClass(r, i) : "";
+      const cells = cols.map((c) => `<td class="${c.n ? "n" : ""} ${c.wrap ? "wrap" : ""}">${c.html ? c.html(r, i) : esc(c.get ? c.get(r, i) : r[c.key])}</td>`).join("");
+      return `<tr class="${cls}" ${opts.rowAttr ? opts.rowAttr(r, i) : ""}>${cells}</tr>`;
+    })
+    .join("");
+  return `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+const stat = (k, v, s = "") => `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+// Couleur du bandeau de chaque section : celles des écrans du jeu (Défi du jour orange, Survie et Boss rouges…)
+const ACCENTS = {
+  boss: "var(--red)",
+  survie: "var(--red)",
+  jour: "var(--orange)",
+  arsenal: "var(--gold-low)",
+  defis: "var(--gold-low)",
+  economie: "var(--green)",
+};
+const section = (id, title, lead, body) =>
+  `<section id="${id}"><div class="tile-head"${ACCENTS[id] ? ` style="--accent:${ACCENTS[id]}"` : ""}><h2>${esc(title)}</h2></div>` +
+  `<div class="tile-body">${lead ? `<p class="lead">${lead}</p>` : ""}${body}</div></section>`;
+
+// ───────────────────────── Troupe de départ ─────────────────────────
+
+function renderStarter() {
+  const max = SPEC.levels.length;
+  return section(
+    "depart",
+    "Troupe de départ",
+    `Chaque niveau est généré à partir de son numéro : tous les joueurs ont exactement la même composition sur un niveau donné.
+     Les pourcentages ci-dessous sont donc la part des niveaux de la plage choisie où chaque troupe apparaît.`,
+    `<div class="controls">
+       <label>Du niveau <input type="number" id="st-from" min="1" max="${max}" value="1"></label>
+       <label>au niveau <input type="number" id="st-to" min="1" max="${max}" value="${Math.min(100, max)}"></label>
+       <div class="seg" id="st-presets">
+         <button data-r="1-${Math.min(100, max)}" class="on">Tropical</button>
+         <button data-r="101-${Math.min(200, max)}">Désert</button>
+         <button data-r="201-${max}">Arctique</button>
+         <button data-r="1-${max}">Tout</button>
+       </div>
+     </div>
+     <div id="st-out"></div>`
+  );
+}
+
+function updateStarter() {
+  const from = Math.max(1, +document.getElementById("st-from").value || 1);
+  const to = Math.min(SPEC.levels.length, Math.max(from, +document.getElementById("st-to").value || from));
+  const levels = SPEC.levels.filter((l) => l.level >= from && l.level <= to);
+  const n = levels.length;
+  const ids = SPEC.troops.map((t) => t.id);
+  const count = (pred) => Object.fromEntries(ids.map((id) => [id, levels.filter((l) => pred(l, id)).length / n]));
+
+  const primary = count((l, id) => l.starters[0] && l.starters[0].troop === id);
+  const anyStarter = count((l, id) => l.starters.some((s) => s.troop === id));
+  const firstPad = count((l, id) => l.pads[0] && l.pads[0].troop === id);
+  const anyPad = count((l, id) => l.pads.some((p) => p.troop === id));
+  const dual = levels.filter((l) => l.starters.length >= 2).length / n;
+  const firstDual = SPEC.levels.find((l) => l.starters.length >= 2);
+  const avgPre = levels.reduce((a, l) => a + l.starters.reduce((b, s) => b + s.preDeployed, 0), 0) / n;
+  const avgPads = levels.reduce((a, l) => a + l.pads.length, 0) / n;
+  const avgPadPrice = levels.reduce((a, l) => a + (l.pads[0] ? l.pads[0].price : 0), 0) / n;
+
+  const rows = SPEC.troops
+    .map((t) => ({ t, primary: primary[t.id], any: anyStarter[t.id], firstPad: firstPad[t.id], anyPad: anyPad[t.id] }))
+    .filter((r) => r.t.alliedUnlockLevel <= to);
+
+  document.getElementById("st-out").innerHTML = `
+    <div class="grid" style="margin-bottom:14px">
+      ${stat("Niveaux analysés", num(n), `niveaux ${from} à ${to}`)}
+      ${stat("Départ avec 2 bâtiments", pct(dual), firstDual ? `1er cas au niveau ${firstDual.level}` : "jamais")}
+      ${stat("Troupes prêtes au départ", num(avgPre, 1), "en moyenne, tous bâtiments de départ")}
+      ${stat("Emplacements d'achat", num(avgPads, 1), `en moyenne · 1er à ${num(avgPadPrice, 1)} pièces en moyenne`)}
+    </div>
+    ${table(
+      [
+        { label: "Troupe", html: (r) => `<b>${esc(troopName(r.t.id))}</b>` },
+        { label: "Débloquée", n: 1, get: (r) => "niv. " + r.t.alliedUnlockLevel },
+        { label: "Bâtiment de départ principal", html: (r) => meter(r.primary) },
+        { label: "Dans un bâtiment de départ", html: (r) => meter(r.any) },
+        { label: "1er emplacement d'achat", html: (r) => meter(r.firstPad) },
+        { label: "Proposée à l'achat", html: (r) => meter(r.anyPad) },
+      ],
+      rows
+    )}`;
+}
+
+// ───────────────────────── Troupes ─────────────────────────
+
+let troopSide = "allied";
+function renderTroops() {
+  return section(
+    "troupes",
+    "Troupes",
+    "Statistiques de base (fiches de stats). Les ennemis sont ensuite ajustés par le multiplicateur de difficulté du niveau, les alliés par l'Arsenal et les améliorations de hangar.",
+    `<div class="controls"><div class="seg" id="troop-side">
+       <button data-s="allied" class="on">Alliés</button><button data-s="enemy">Ennemis</button>
+     </div></div><div id="troop-out"></div>
+     <h3>Autres fiches (commandant…)</h3><div id="other-stats"></div>`
+  );
+}
+
+function statCols(extra = []) {
+  return [
+    ...extra,
+    { label: "PV", n: 1, get: (s) => num(s.maxHealth) },
+    { label: "Dégâts", n: 1, get: (s) => num(s.damage, 1) },
+    { label: "Tirs / s", n: 1, get: (s) => num(s.fireRate, 2) },
+    { label: "DPS", n: 1, html: (s) => `<b>${num(s.dps, 1)}</b>` },
+    { label: "Portée", n: 1, get: (s) => num(s.attackRange, 1) },
+    { label: "Vitesse", n: 1, get: (s) => num(s.moveSpeed, 1) },
+    { label: "Vit. projectile", n: 1, get: (s) => num(s.projectileSpeed) },
+    { label: "Tir en mouvement", get: (s) => (s.canShootWhileMoving ? "Oui" : "Non") },
+    { label: "Pièces à la mort", n: 1, get: (s) => (s.coinDropMax > 0 ? `${s.coinDropMin}–${s.coinDropMax}` : "—") },
+  ];
+}
+
+function updateTroops() {
+  const side = troopSide;
+  const rows = SPEC.troops.filter((t) => t[side]).map((t) => Object.assign({ _t: t }, t[side]));
+  document.getElementById("troop-out").innerHTML = table(
+    statCols([
+      { label: "Troupe", html: (s) => `<b>${esc(s.name)}</b>` },
+      { label: side === "allied" ? "Débloquée" : "Apparaît", n: 1, get: (s) => "niv. " + (side === "allied" ? s._t.alliedUnlockLevel : s._t.enemyUnlockLevel) },
+      { label: "Bâtiment", get: (s) => s._t.building },
+    ]),
+    rows
+  );
+}
+
+function renderOtherStats() {
+  const used = new Set();
+  SPEC.troops.forEach((t) => ["allied", "enemy"].forEach((k) => t[k] && used.add(t[k].asset)));
+  const others = SPEC.characterStats.filter((s) => !used.has(s.asset));
+  document.getElementById("other-stats").innerHTML = others.length
+    ? table(statCols([{ label: "Fiche", html: (s) => `<b>${esc(s.name)}</b> <span class="muted">${esc(s.asset)}</span>` }, { label: "Camp", get: (s) => (s.team === "Player" ? "Allié" : s.team === "Enemy" ? "Ennemi" : s.team) }]), others)
+    : `<p class="muted">Aucune.</p>`;
+}
+
+// ───────────────────────── Niveaux ─────────────────────────
+
+function renderLevels() {
+  const biomes = [...new Set(SPEC.levels.map((l) => l.biome))];
+  return section(
+    "niveaux",
+    "Niveaux",
+    "Composition exacte de chaque niveau (simulation du générateur). Touchez une ligne pour voir le détail des bases ennemies.",
+    `<div class="controls">
+       <label>Du <input type="number" id="lv-from" min="1" value="1"></label>
+       <label>au <input type="number" id="lv-to" min="1" value="30"></label>
+       <label>Biome <select id="lv-biome"><option value="">Tous</option>${biomes.map((b) => `<option>${esc(b)}</option>`).join("")}</select></label>
+       <label><input type="checkbox" id="lv-boss"> Boss uniquement</label>
+       <label>Troupe <select id="lv-troop"><option value="">Toutes</option>${SPEC.troops.map((t) => `<option value="${esc(t.id)}">${esc(troopName(t.id))}</option>`).join("")}</select></label>
+     </div>
+     <div id="lv-out"></div>`
+  );
+}
+
+const starterText = (s) => `${esc(troopName(s.troop))} <span class="muted">${s.preDeployed}/${s.capacity} · ${esc(s.building)}</span>`;
+const padText = (p) => `${esc(troopName(p.troop))} <span class="muted">${esc(p.building)} · ${p.capacity} pl.</span> ${coins(p.price)}`;
+
+function updateLevels() {
+  const from = +document.getElementById("lv-from").value || 1;
+  const to = +document.getElementById("lv-to").value || SPEC.levels.length;
+  const biome = document.getElementById("lv-biome").value;
+  const bossOnly = document.getElementById("lv-boss").checked;
+  const troop = document.getElementById("lv-troop").value;
+  const rows = SPEC.levels.filter(
+    (l) =>
+      l.level >= from &&
+      l.level <= to &&
+      (!biome || l.biome === biome) &&
+      (!bossOnly || l.boss) &&
+      (!troop || l.starters.some((s) => s.troop === troop) || l.pads.some((p) => p.troop === troop))
+  );
+  const out = document.getElementById("lv-out");
+  if (!rows.length) {
+    out.innerHTML = `<p class="muted">Aucun niveau ne correspond.</p>`;
+    return;
+  }
+  out.innerHTML = table(
+    [
+      { label: "Niv.", n: 1, html: (l) => `<b>${l.level}</b>` },
+      { label: "Biome", html: (l) => esc(l.biome) + (l.boss ? ' <span class="tag red">BOSS</span>' : "") },
+      { label: "Départ (prêts/places)", html: (l) => l.starters.map(starterText).join("<br>") },
+      { label: "Achats", html: (l) => l.pads.map(padText).join("<br>") },
+      { label: "Bases", n: 1, get: (l) => l.stages.length },
+      { label: "Tourelles", n: 1, get: (l) => l.stages.reduce((a, s) => a + s.turrets, 0) },
+      { label: "Gardes", n: 1, get: (l) => l.stages.reduce((a, s) => a + s.guards.length, 0) },
+      { label: "Pièces garanties", n: 1, html: (l) => coins(l.stages.reduce((a, s) => a + s.guaranteedCoins, 0)) },
+      { label: "Ennemis", n: 1, get: (l) => mult(l.enemyMultiplier) },
+      { label: "Élites", n: 1, get: (l) => pct(l.eliteChance) },
+      { label: "3★ en", n: 1, get: (l) => secs(l.parTime) },
+      {
+        label: "Nouveauté",
+        html: (l) =>
+          (l.newAllied ? `<span class="tag green">+ ${esc(troopName(l.newAllied))}</span>` : "") +
+          (l.newEnemy ? `<span class="tag red">Ennemi : ${esc(troopName(l.newEnemy))}</span>` : ""),
+      },
+    ],
+    rows,
+    { rowClass: (l) => "clickable" + (l.boss ? " boss" : ""), rowAttr: (l) => `data-level="${l.level}"` }
+  );
+}
+
+function levelDetail(l) {
+  const stages = l.stages
+    .map((s, i) => {
+      const b = s.buildings.map((x) => `${esc(x.kind)} → ${esc(troopName(x.troop))} <span class="muted">(max ${x.maxActive}, toutes les ${num(x.interval, 1)} s)</span>`).join(", ");
+      const guards = s.guards.length ? s.guards.map(troopName).map(esc).join(", ") : "aucun";
+      return `<div style="margin:4px 0"><span class="tag ${s.finalQg ? "red" : "blue"}">${s.finalQg ? "QG FINAL" : "AVANT-POSTE " + (i + 1)}</span>
+        ${b} · <b>${s.turrets}</b> tourelle(s) · gardes : ${guards}
+        ${s.destroyBonusCoins ? ` · bonus destruction ${coins(s.destroyBonusCoins)}` : ""} · ${coins(s.guaranteedCoins)} garanties</div>`;
+    })
+    .join("");
+  const r = l.rewardedPads;
+  const pads = [
+    r.reinforcementTroop ? `Renforts : ${r.reinforcementCount} × ${esc(troopName(r.reinforcementTroop))}` : null,
+    r.coinSupply ? `Ravitaillement : ${coins(r.coinSupply)}` : null,
+    r.shield ? `Bouclier temporaire` : null,
+  ].filter(Boolean);
+  return `${stages}
+    <div style="margin-top:6px" class="muted">Dalles bonus (pub) : ${pads.length ? pads.join(" · ") : "aucune"} ·
+    1re amélioration de hangar ${coins(l.hangarFirstUpgradeCost)} · 1re amélioration d'artillerie ${coins(l.artilleryFirstUpgradeCost)} ·
+    Troupes alliées disponibles : ${l.alliedPool.map(troopName).map(esc).join(", ")}</div>`;
+}
+
+// ───────────────────────── Autres sections ─────────────────────────
+
+function renderBuildings() {
+  const roles = SPEC.buildings.roles;
+  const roleLabel = { alliedHangar: "Hangar allié", alliedQg: "QG allié", enemyHangar: "Hangar ennemi", enemyQg: "QG ennemi", enemyTurret: "Tourelle ennemie" };
+  const roleOf = (asset) => Object.keys(roles).filter((k) => roles[k] === asset).map((k) => roleLabel[k]).join(", ");
+  return section(
+    "batiments",
+    "Bâtiments",
+    "Fiches des bâtiments. Les prix d'achat en partie sont calculés par niveau (voir la section Niveaux) pour être toujours atteignables avec les pièces garanties.",
+    table(
+      [
+        { label: "Bâtiment", html: (b) => `<b>${esc(b.name)}</b> <span class="muted">${esc(roleOf(b.asset))}</span>` },
+        { label: "Camp", get: (b) => (b.team === "Player" ? "Allié" : b.team === "Enemy" ? "Ennemi" : b.team) },
+        { label: "PV", n: 1, get: (b) => num(b.maxHealth) },
+        { label: "Prix de base (fiche)", n: 1, html: (b) => coins(b.purchaseCost) },
+        { label: "Pièces à la destruction", n: 1, get: (b) => (b.coinDropMax > 0 ? `${b.coinDropMin}–${b.coinDropMax}` : "—") },
+      ],
+      SPEC.buildings.stats
+    )
+  );
+}
+
+function renderDifficulty() {
+  const d = SPEC.difficulty, e = SPEC.elites;
+  const bossLevels = SPEC.levels.filter((l) => l.boss).map((l) => l.level);
+  const sample = [1, 4, 5, 10, 20, 30, 40, 50, 60, 100].filter((x) => x <= SPEC.levels.length).map((x) => SPEC.levels[x - 1]);
+  return section(
+    "difficulte",
+    "Difficulté & élites",
+    `Les PV et dégâts des ennemis sont multipliés selon le niveau : de ×${num(d.firstLevelEnemyMultiplier, 2)} au niveau 1 à ×1 au niveau ${d.fullEnemyPowerLevel}, puis progression lente plafonnée à ×${num(d.maxEnemyMultiplier, 2)}.
+     Un soldat ennemi peut être promu élite (trait tiré au hasard, ${pct(e.traitChance, 0)} chacun).`,
+    `<div class="grid" style="margin-bottom:14px">
+       ${stat("Seconde Chance", num(d.maxRevivesPerLevel), `par niveau · ${num(d.reviveDecisionSeconds, 1)} s pour décider`)}
+       ${stat("Étoiles", "1 + 1 + 1", "victoire · sans Seconde Chance · sous le temps cible")}
+       ${stat("Niveaux de Boss", num(bossLevels.length), `${bossLevels.slice(0, 3).join(", ")}… · QG final remplacé par une Forteresse`)}
+     </div>
+     ${table(
+       [
+         { label: "Niveau", n: 1, html: (l) => `<b>${l.level}</b>` },
+         { label: "PV & dégâts ennemis", n: 1, get: (l) => mult(l.enemyMultiplier) },
+         { label: "Chance d'élite", n: 1, get: (l) => pct(l.eliteChance) },
+         { label: "Temps cible 3★", n: 1, get: (l) => secs(l.parTime) },
+       ],
+       sample,
+       { rowClass: (l) => (l.boss ? "boss" : "") }
+     )}
+     <h3>Traits d'élite</h3>
+     ${table(
+       [
+         { label: "Trait", html: (t) => `<b>${esc(t.label)}</b>` },
+         { label: "PV", n: 1, get: (t) => bonus(t.healthMultiplier) },
+         { label: "Vitesse", n: 1, get: (t) => (t.moveSpeedMultiplier === 1 ? "—" : bonus(t.moveSpeedMultiplier)) },
+         { label: "Cadence", n: 1, get: (t) => (t.fireRateMultiplier === 1 ? "—" : bonus(t.fireRateMultiplier)) },
+         { label: "Taille", n: 1, get: (t) => (t.scale === 1 ? "—" : mult(t.scale)) },
+         { label: "Pièces bonus", n: 1, html: (t) => coins(t.bonusCoins) },
+       ],
+       e.traits
+     )}
+     <p class="note">Officier : aura de ${num(e.officerAuraRadius, 1)} m donnant ${bonus(e.officerDamageMultiplier)} de dégâts et ${bonus(e.officerFireRateMultiplier)} de cadence aux ennemis proches.
+     Kamikaze : explose ${num(e.kamikazeDelay, 1)} s après sa mort (rayon ${num(e.kamikazeRadius, 1)} m, ${num(e.kamikazeBaseDamage)} dégâts × multiplicateur du niveau).</p>`
+  );
+}
+
+function renderBoss() {
+  const b = SPEC.bossFortress;
+  return section(
+    "boss",
+    "Forteresses (Boss)",
+    "Sur les niveaux de Boss, le QG final devient une Forteresse protégée par un bouclier et qui bombarde la zone.",
+    `<div class="grid">
+      ${stat("PV", mult(b.healthMultiplier, 1), "par rapport au QG ennemi")}
+      ${stat("Bouclier", pct(b.shieldRatioOfMaxHealth, 0), "des PV max")}
+      ${stat("Régénération du bouclier", pct(b.shieldRegenPerSecondRatio, 0) + " / s", `après ${num(b.shieldRegenDelay, 1)} s sans dégâts (${num(b.shieldBrokenRegenDelay, 1)} s s'il est brisé)`)}
+      ${stat("Bombardement", num(b.baseAttackDamage) + " dégâts", `toutes les ${num(b.attackInterval, 1)} s · rayon ${num(b.attackRadius, 1)} m · alerte ${num(b.attackWarningDuration, 1)} s`)}
+      ${stat("Portée", num(b.attackRange) + " m", `1re attaque après ${num(b.firstAttackDelay, 1)} s`)}
+      ${stat("Dégâts aux bâtiments", pct(b.buildingDamageRatio, 0), "des dégâts du bombardement")}
+    </div>`
+  );
+}
+
+function renderHangars() {
+  const h = SPEC.hangarUpgrades;
+  return section(
+    "hangars",
+    "Améliorations de hangar",
+    `En partie, chaque hangar/QG allié s'améliore sans limite avec des pièces (prix ${mult(h.costGrowth, 2)} par niveau, plafonné au niveau ${h.maxPriceTier}).
+     Tous les ${h.capacityTierInterval} niveaux, la zone d'attente gagne des places. Le prix dépend aussi du niveau joué.`,
+    table(
+      [
+        { label: "Niveau du bâtiment", n: 1, html: (t) => `<b>${t.tier}</b>` },
+        { label: "Production", n: 1, get: (t) => bonus(t.production) },
+        { label: "PV vétérans", n: 1, get: (t) => bonus(t.health) },
+        { label: "Dégâts vétérans", n: 1, get: (t) => bonus(t.damage) },
+        { label: "Places", get: (t) => (t.addsCapacity ? "+ places" : "") },
+        ...h.sampleLevels.map((lv, i) => ({ label: `Prix → suivant (niv. ${lv})`, n: 1, html: (t) => coins(t.costToNext[i]) })),
+      ],
+      h.tiers
+    )
+  );
+}
+
+function renderArtillery() {
+  const a = SPEC.artillery;
+  return section(
+    "artillerie",
+    "Frappe d'artillerie",
+    "Capacité du commandant : se recharge en éliminant des ennemis. Améliorable en partie avec des pièces (puissance et recharge) et de façon permanente dans l'Arsenal.",
+    `<div class="grid" style="margin-bottom:14px">
+      ${stat("Dégâts", num(a.baseDamage), `rayon ${num(a.strikeRadius, 1)} m · ${pct(a.edgeDamageRatio, 0)} au bord · ${pct(a.buildingDamageRatio, 0)} aux bâtiments`)}
+      ${stat("Charge initiale", pct(a.initialCharge, 0), "au début du niveau")}
+      ${stat("Recharge par élimination", pct(a.chargePerSoldierKill, 0), `soldat · ${pct(a.chargePerBuildingKill, 0)} par bâtiment`)}
+      ${stat("Portée", num(a.maxRangeFromCommander) + " m", `alerte de ${num(a.warningDuration, 1)} s avant l'impact`)}
+      ${stat("Amélioration de partie", "+" + pct(a.sessionDamagePerLevel, 0), `de dégâts ou +${pct(a.sessionChargePerLevel, 0)} de recharge par niveau`)}
+    </div>
+    ${table(
+      [{ label: "Amélioration", html: (u) => `<b>Niveau ${u.toLevel}</b>` }, ...a.sampleLevels.map((lv, i) => ({ label: `Prix (niv. ${lv})`, n: 1, html: (u) => coins(u.cost[i]) }))],
+      a.sessionUpgrades
+    )}`
+  );
+}
+
+function renderOrders() {
+  const o = SPEC.missionOrders;
+  return section(
+    "ordres",
+    "Ordres de mission",
+    `À chaque avant-poste ennemi détruit (et toutes les ${o.survivalEveryWaves} vagues en Survie), le joueur choisit 1 bonus parmi ${o.cardsPerOffer} cartes tirées au sort.
+     Les bonus durent jusqu'à la fin de la partie et se cumulent.`,
+    table(
+      [
+        { label: "Ordre", html: (p) => `<b>${esc(p.title)}</b>` },
+        { label: "Effet", wrap: 1, get: (p) => p.description },
+      ],
+      o.perks
+    )
+  );
+}
+
+function renderArsenal() {
+  const a = SPEC.arsenal;
+  return section(
+    "arsenal",
+    "Arsenal",
+    `Améliorations permanentes, achetées avec des médailles ET des étoiles (les étoiles sont dépensées). ${a.maxLevel} niveaux par amélioration :
+     ${num(a.totalMedals)} médailles et ${num(a.totalStars)} étoiles pour en maximiser une.`,
+    `${table(
+      [
+        { label: "Niveau", n: 1, html: (c) => `<b>${c.level}</b>` },
+        { label: "Médailles", n: 1, get: (c) => num(c.medals) },
+        { label: "Étoiles", n: 1, get: (c) => num(c.stars) },
+      ],
+      a.costs
+    )}
+    <h3>Effets</h3>
+    ${table(
+      [{ label: "Amélioration", html: (u) => `<b>${esc(u.title)}</b>` }, ...Array.from({ length: a.maxLevel }, (_, i) => ({ label: `Niv. ${i + 1}`, get: (u) => u.effects[i] }))],
+      a.upgrades
+    )}`
+  );
+}
+
+function renderContracts() {
+  const tiers = ["Bronze", "Argent", "Or"];
+  const reward = (t) => [t.medals ? `${t.medals} médaille${t.medals > 1 ? "s" : ""}` : null, t.stars ? `${t.stars} ★` : null].filter(Boolean).join(" + ");
+  return section(
+    "defis",
+    "Défis",
+    "Objectifs à long terme en trois paliers. Les actions courantes rapportent des médailles et quelques étoiles, les exploits difficiles uniquement des étoiles.",
+    table(
+      [
+        { label: "Défi", html: (c) => `<b>${esc(c.title)}</b>` },
+        ...[0, 1, 2].map((i) => ({ label: tiers[i] || `Palier ${i + 1}`, html: (c) => (c.tiers[i] ? `${esc(c.tiers[i].description)}<br><span class="muted">${esc(reward(c.tiers[i]))}</span>` : "") })),
+      ],
+      SPEC.contracts
+    )
+  );
+}
+
+function renderDaily() {
+  const d = SPEC.daily;
+  return section(
+    "jour",
+    "Opération du jour",
+    `Disponible après le niveau ${d.unlockAfterLevel}. Une carte et ${d.modifiersPerDay} modificateurs par jour, identiques pour tous les joueurs
+     (chaque modificateur a ${pct(d.modifierChance, 0)} de chances d'être actif un jour donné). Récompensée une fois par jour ; les jours consécutifs forment une série.`,
+    `${table(
+      [{ label: "Jour de série", get: () => "Médailles" }, ...d.rewards.map((r, i) => ({ label: `J${i + 1}`, n: 1, html: () => (i + 1) % d.streakCycleDays === 0 ? `<b style="color:var(--gold)">${r}</b>` : String(r) }))],
+      [{}]
+    )}
+    <h3>Modificateurs</h3>
+    ${table(
+      [
+        { label: "Modificateur", html: (m) => `<b>${esc(m.title)}</b>` },
+        { label: "Effet", wrap: 1, get: (m) => m.description },
+      ],
+      d.modifiers
+    )}`
+  );
+}
+
+function renderSurvival() {
+  const s = SPEC.survival;
+  return section(
+    "survie",
+    "Survie",
+    `Disponible après le niveau ${s.unlockAfterLevel}. Vagues sans fin : 1re vague après ${num(s.firstWaveDelay)} s, puis ${num(s.breakBetweenWaves)} s de pause entre deux vagues.
+     Mini-boss toutes les ${s.miniBossEveryWaves} vagues, ${s.alliedUnitCap} troupes alliées max, production ${mult(s.troopTrainingTimeMultiplier)} plus lente.`,
+    `${table(
+      [
+        { label: "Vague", n: 1, html: (w) => `<b>${w.wave}</b>` },
+        { label: "Ennemis", n: 1, get: (w) => w.enemies },
+        { label: "Types ennemis", n: 1, get: (w) => w.enemyTypes },
+        { label: "Types alliés", n: 1, get: (w) => w.alliedTypes },
+        { label: "PV ennemis", n: 1, get: (w) => bonus(w.healthMultiplier) },
+        { label: "Dégâts ennemis", n: 1, get: (w) => bonus(w.damageMultiplier) },
+        { label: "Élites en plus", n: 1, get: (w) => pct(w.extraEliteChance, 0) },
+        {
+          label: "Événements",
+          html: (w) => (w.miniBoss ? '<span class="tag red">MINI-BOSS</span>' : "") + (w.newBuilding ? '<span class="tag green">BÂTIMENT</span>' : "") + (w.missionOrder ? '<span class="tag">ORDRE</span>' : ""),
+        },
+        { label: "Médailles si fin ici", n: 1, get: (w) => w.medalsIfEndsHere },
+      ],
+      s.waves
+    )}
+    <h3>Prix des bâtiments débloqués</h3>
+    ${table(
+      [
+        { label: "Bâtiment", n: 1, html: (p) => `<b>n° ${p.building}</b>` },
+        ...s.sampleLevels.map((lv, i) => ({ label: `Hangar (niv. ${lv})`, n: 1, html: (p) => coins(p.hangar[i]) })),
+        ...s.sampleLevels.map((lv, i) => ({ label: `QG (niv. ${lv})`, n: 1, html: (p) => coins(p.qg[i]) })),
+      ],
+      s.buildingPrices
+    )}
+    <p class="note">Le niveau de Survie est le plus haut niveau débloqué par le joueur. Au départ, un seul emplacement d'achat est visible
+    (prix minimum ${s.sampleLevels.map((lv, i) => `${coins(s.firstPadMinPrice[i])} au niv. ${lv}`).join(", ")}).</p>`
+  );
+}
+
+function renderEconomy() {
+  const e = SPEC.economy, m = SPEC.monetization;
+  return section(
+    "economie",
+    "Économie & publicités",
+    "Pièces : monnaie d'une partie (ennemis, bâtiments détruits, bonus). Médailles et étoiles : progression permanente (Arsenal).",
+    `<div class="grid" style="margin-bottom:14px">
+      ${stat("Pièces au départ", coins(e.startingCoins), "+ bonus Trésor de guerre de l'Arsenal")}
+      ${stat("Pub forcée", `après le niv. ${m.onboardingGraceMaxLevel}`, `au moins ${m.minLevelsBetweenInterstitials} niveaux (${m.minLevelsBetweenInterstitials + 1} en cas de défaite) et ${num(m.minSecondsBetweenInterstitials)} s entre deux`)}
+      ${stat("Délais sans pub forcée", num(m.appOpenGraceSeconds) + " s", `après l'ouverture · ${num(m.postRewardedGraceSeconds)} s après une pub récompensée`)}
+      ${stat("Bouclier (pub)", num(m.temporaryShieldSeconds) + " s", "d'invulnérabilité · chaque dalle bonus : 1 fois par niveau")}
+      ${stat("Pack Sans Pub", "Achat unique", "supprime les pubs forcées, bonus sans vidéo")}
+    </div>
+    ${m.ingotPacks && m.ingotPacks.length ? `<h3>Packs de lingots (boutique)</h3>
+    ${table(
+      [
+        { label: "Pack", key: "title" },
+        { label: "Lingots", n: 1, get: (p) => num(p.amount) },
+        { label: "Bonus", n: 1, get: (p) => (p.bonusPercent > 0 ? "+" + num(p.bonusPercent) + " %" : "—") },
+      ],
+      m.ingotPacks
+    )}
+    <p class="note">Lingots : monnaie premium achetée en argent réel. Le prix affiché en jeu vient du store, dans la devise du joueur.</p>` : ""}
+    <h3>Médailles par victoire</h3>
+    ${table(
+      [
+        { label: "Étoiles obtenues", n: 1, html: (v) => `<span class="star">${"★".repeat(v.stars)}</span>` },
+        { label: "1re fois", n: 1, get: (v) => v.firstTime },
+        { label: "1re fois (Boss)", n: 1, get: (v) => v.firstTimeBoss },
+        { label: "Rejouer", n: 1, get: (v) => v.replay },
+        { label: "Rejouer (Boss)", n: 1, get: (v) => v.replayBoss },
+      ],
+      e.victoryMedals
+    )}
+    <p class="note">1 médaille par victoire + 1 par étoile nouvellement obtenue, doublé sur un niveau de Boss.</p>`
+  );
+}
+
+// ───────────────────────── Démarrage ─────────────────────────
+
+function wireSeg(id, onPick) {
+  const seg = document.getElementById(id);
+  seg.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    onPick(b);
+  });
+}
+
+function wire() {
+  ["st-from", "st-to"].forEach((id) => document.getElementById(id).addEventListener("input", () => {
+    document.querySelectorAll("#st-presets button").forEach((b) => b.classList.remove("on"));
+    updateStarter();
+  }));
+  wireSeg("st-presets", (b) => {
+    const [a, z] = b.dataset.r.split("-");
+    document.getElementById("st-from").value = a;
+    document.getElementById("st-to").value = z;
+    updateStarter();
+  });
+  wireSeg("troop-side", (b) => {
+    troopSide = b.dataset.s;
+    updateTroops();
+  });
+  ["lv-from", "lv-to", "lv-biome", "lv-boss", "lv-troop"].forEach((id) => document.getElementById(id).addEventListener("input", updateLevels));
+  document.getElementById("lv-out").addEventListener("click", (ev) => {
+    const tr = ev.target.closest("tr[data-level]");
+    if (!tr) return;
+    const next = tr.nextElementSibling;
+    if (next && next.classList.contains("detail")) {
+      next.remove();
+      tr.classList.remove("open");
+      return;
+    }
+    const l = SPEC.levels[+tr.dataset.level - 1];
+    tr.classList.add("open");
+    tr.insertAdjacentHTML("afterend", `<tr class="detail"><td colspan="${tr.children.length}">${levelDetail(l)}</td></tr>`);
+  });
+
+  // Onglet actif dans la navigation
+  const links = [...document.querySelectorAll("nav a")];
+  const observer = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => {
+          const on = a.getAttribute("href") === "#" + e.target.id;
+          a.classList.toggle("active", on);
+          // Garde l'onglet actif visible dans la barre (défilement horizontal sur mobile)
+          if (on) a.parentElement.scrollTo({ left: a.offsetLeft - 40, behavior: "smooth" });
+        });
+      }),
+    { rootMargin: "-90px 0px -70% 0px" }
+  );
+  document.querySelectorAll("section").forEach((s) => observer.observe(s));
+}
+
+async function main() {
+  const app = document.getElementById("app");
+  try {
+    const [spec, info] = await Promise.all([
+      fetch("game-spec.json", { cache: "no-cache" }).then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }),
+      fetch("build-info.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    SPEC = spec;
+    TROOPS = Object.fromEntries(spec.troops.map((t) => [t.id, t]));
+
+    const built = info && info.builtAt ? new Date(info.builtAt).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }) : null;
+    document.getElementById("meta").textContent =
+      `Version ${spec.meta.version}` + (built ? `, mise à jour le ${built}` : "");
+    document.getElementById("nav").innerHTML = SECTIONS.map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join("");
+
+    app.innerHTML =
+      renderStarter() +
+      renderTroops() +
+      renderLevels() +
+      renderBuildings() +
+      renderDifficulty() +
+      renderBoss() +
+      renderHangars() +
+      renderArtillery() +
+      renderOrders() +
+      renderArsenal() +
+      renderContracts() +
+      renderDaily() +
+      renderSurvival() +
+      renderEconomy();
+
+    renderOtherStats();
+    updateStarter();
+    updateTroops();
+    updateLevels();
+    wire();
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  } catch (err) {
+    app.innerHTML = `<div class="error">Les données n'ont pas pu être chargées (${esc(err.message)}). Rechargez la page pour réessayer.</div>`;
+  }
+}
+
+main();
+</script>
+</body>
+</html>
